@@ -8,12 +8,28 @@ const HA_URL = process.env.HOME_ASSISTANT_URL;
 const HA_TOKEN = process.env.HOME_ASSISTANT_TOKEN;
 const DRY_RUN = process.argv.includes('--dry-run');
 
+/** Thrown when the Time Gate itself cannot be reached (as opposed to HA errors). */
+export class DivoomConnectionError extends Error {
+  constructor(message: string, cause?: unknown) {
+    super(message, { cause });
+    this.name = 'DivoomConnectionError';
+  }
+}
+
+const DIVOOM_TIMEOUT_MS = Number(process.env.DIVOOM_TIMEOUT_MS ?? 15000);
+
 async function sendCommand(command: Record<string, unknown>) {
-  const response = await fetch(`http://${DIVOOM_IP}/post`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(command),
-  });
+  let response: Response;
+  try {
+    response = await fetch(`http://${DIVOOM_IP}/post`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(command),
+      signal: AbortSignal.timeout(DIVOOM_TIMEOUT_MS),
+    });
+  } catch (err) {
+    throw new DivoomConnectionError(`Could not reach Divoom at ${DIVOOM_IP}: ${String(err)}`, err);
+  }
   return response.json();
 }
 

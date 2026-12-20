@@ -1,5 +1,12 @@
 import 'dotenv/config';
-import { listEntities, sendImage, setBrightness, resetGifCache } from './utils';
+import {
+  listEntities,
+  sendImage,
+  setBrightness,
+  resetGifCache,
+  DivoomConnectionError,
+} from './utils';
+import { recordDivoomFailure, recordDivoomSuccess } from './power-cycle';
 import { generateStairsImage } from './generators/stairs';
 import { generateLocksImage } from './generators/locks';
 import { generateGarageImage } from './generators/garage';
@@ -50,6 +57,15 @@ async function main() {
   }
 
   console.log('Done!');
+  recordDivoomSuccess();
 }
 
-main();
+main().catch(async (err) => {
+  if (err instanceof DivoomConnectionError) {
+    console.error(err.message);
+    await recordDivoomFailure();
+  } else {
+    console.error(err);
+  }
+  process.exit(1);
+});

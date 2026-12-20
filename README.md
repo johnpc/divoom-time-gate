@@ -50,6 +50,19 @@ docker pull mrorbitman/divoom-time-gate:latest
 - `HOME_ASSISTANT_TOKEN` - Home Assistant long-lived access token
 - `SLEEP_DURATION` - Update interval in seconds (default: 300)
 
+### Self-healing (optional)
+
+The Time Gate's Wi-Fi firmware does not rejoin the network after a drop, so the
+script can power-cycle it through a Home Assistant smart plug once the device has
+been unreachable for a while (same approach as pixoo-wall):
+
+- `DIVOOM_PLUG_ENTITY_ID` - HA `switch.*` entity powering the Time Gate (e.g. `switch.time_gate_socket`). Unset = never power cycle.
+- `POWER_CYCLE_THRESHOLD_MINUTES` - How long the device must be unreachable before cycling (default: 5)
+- `POWER_CYCLE_COOLDOWN_MINUTES` - Minimum gap between power cycles (default: 10)
+- `DIVOOM_TIMEOUT_MS` - Per-request timeout to the device (default: 15000)
+
+The cycle is skipped if the plug itself is `unavailable` in HA, so a dead plug is reported rather than papered over.
+
 ## Development
 
 - `npm start` - Run the script
