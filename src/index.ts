@@ -9,7 +9,6 @@ import {
 import { recordDivoomFailure, recordDivoomSuccess } from './power-cycle';
 import { generateStairsImage } from './generators/stairs';
 import { generateLocksImage } from './generators/locks';
-import { generateGarageImage } from './generators/garage';
 import { generatePowerImage } from './generators/power';
 import { generatePhonesImage } from './generators/phones';
 import { generateJohnStepsImage } from './generators/john-steps';
@@ -31,13 +30,13 @@ if (!HA_URL || !HA_TOKEN) {
 const screens: Record<number, { name: string; generate: (entities: any[]) => Promise<Buffer> }> = {
   0: { name: 'emily-steps', generate: () => generateEmilyStepsImage() },
   1: { name: 'locks', generate: generateLocksImage },
-  2: { name: 'garage', generate: generateGarageImage },
+  2: { name: 'stairs', generate: generateStairsImage },
   3: { name: 'power', generate: generatePowerImage },
   4: { name: 'tesla-battery', generate: () => generateTeslaBatteryImage() },
 };
 
 // Available but not currently assigned:
-// generateJohnStepsImage, generateEmilyStepsImage
+// generateJohnStepsImage, generateGarageImage, generatePhonesImage
 
 async function main() {
   console.log(`Connecting to Divoom Time Gate at ${DIVOOM_IP}`);
