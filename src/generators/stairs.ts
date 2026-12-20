@@ -44,7 +44,7 @@ function drawStaircase(canvas: any, color: string, statusText: string) {
 export async function generateStairsImage(entities: any[]) {
   const stairs = entities.filter(
     (e) =>
-      e.entity_id === 'switch.smart_plug_3_socket_1' ||
+      e.entity_id === 'switch.heated_stairs_2_socket_1' ||
       e.entity_id === 'switch.heated_stairs_3_socket_1'
   );
   const stairsOn = stairs.filter((s) => s.state === 'on').length;
